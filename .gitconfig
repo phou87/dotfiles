@@ -1,19 +1,46 @@
-# This is Git's per-user configuration file.
+# This is Git's per-user configuration file. Needs Git 2.37 or newer.
 [user]
+	name = Paul Hou
 	email = lostinthought87@gmail.com
 
-[alias]
-    lg = log --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(cyan)<%an>%Creset' --abbrev-commit --date=relative
-    l = ! git lg -n25
-    log-me  = !UN=$(git config user.name)&& git log --author="\"$UN\"" --pretty=format:'%h %cd %s' --date=short
-    st = status
-    ds = diff --staged
-    co = checkout
-    br = branch -vv
-    amend = commit -a --amend
-    sync = ! git fetch && git rebase -i @{u}
-    create-pull-request = !sh -c 'stash pull-request $0 $@'
-    resync = ! git branch --set-upstream-to origin/master && git rebase -i origin/master
+[init]
+	defaultBranch = main
+[fetch]
+	prune = true
+[pull]
+	rebase = true
+[push]
+	# Push to the branch of the same name, even when the upstream is main (see resync).
+	default = current
+	autoSetupRemote = true
+[rebase]
+	autoSquash = true
+	autoStash = true
+[merge]
+	conflictStyle = zdiff3
+[diff]
+	algorithm = histogram
+	colorMoved = default
+[branch]
+	sort = -committerdate
 [rerere]
-    enabled = true
+	enabled = true
 
+[alias]
+	lg = log --graph --pretty=format:'%C(red)%h%C(reset) -%C(auto)%d%C(reset) %s %C(green)(%cr) %C(cyan)<%an>%C(reset)'
+	l = lg -n25
+	log-me = !UN=$(git config user.name) && git log --author=\"$UN\" --pretty=format:'%h %cd %s' --date=short
+	st = status
+	ds = diff --staged
+	co = checkout
+	br = branch -vv
+	amend = commit -a --amend
+	sync = !git fetch && git rebase -i @{u}
+	# Rebase onto the remote's default branch, whether it is main or master.
+	resync = !git fetch origin && git remote set-head origin --auto && git branch --set-upstream-to origin/HEAD && git rebase -i origin/HEAD
+	# Needs the GitHub CLI: https://cli.github.com
+	create-pull-request = !gh pr create
+
+# Settings for this machine only, such as a work email. Keep this last so it wins.
+[include]
+	path = ~/.gitconfig.local

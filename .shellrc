@@ -1,0 +1,26 @@
+# Settings shared by bash and zsh. Sourced by .bashrc and .zshrc, so keep the
+# syntax compatible with both (macOS still ships bash 3.2).
+
+# Homebrew: Apple Silicon, Intel Mac, then Linux.
+for brew_bin in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
+  if [[ -x "$brew_bin" ]]; then
+    eval "$("$brew_bin" shellenv)"
+    break
+  fi
+done
+unset brew_bin
+
+export EDITOR=vim
+
+# Print the current branch as " (name)", or the short commit when detached.
+git_prompt() {
+  local ref
+  ref=$(git branch --show-current 2>/dev/null) || return 0
+  [[ -n "$ref" ]] || ref=$(git rev-parse --short HEAD 2>/dev/null) || return 0
+  printf ' (%s)' "$ref"
+}
+
+# Load RVM into a shell session *as a function*. Keep this after other PATH changes.
+if [[ -s "$HOME/.rvm/scripts/rvm" ]]; then
+  source "$HOME/.rvm/scripts/rvm"
+fi
